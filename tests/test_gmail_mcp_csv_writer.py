@@ -34,7 +34,8 @@ class TestAppendNewGmailMCPFeedback:
             }
         ]
         
-        count = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        count, new_emails = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        assert new_emails == emails
         
         assert count == 1
         assert csv_path.exists()
@@ -82,7 +83,8 @@ class TestAppendNewGmailMCPFeedback:
             }
         ]
         
-        count = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        count, new_emails = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        assert new_emails == emails
         
         assert count == 2
         
@@ -157,11 +159,13 @@ class TestAppendNewGmailMCPFeedback:
         ]
         
         # Primera escritura
-        count1 = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        count1, new_emails1 = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        assert new_emails1 == emails
         assert count1 == 1
         
         # Segunda escritura con el mismo email
-        count2 = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        count2, new_emails2 = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        assert new_emails2 == []
         assert count2 == 0  # No debe escribir duplicados
         
         # Verificar que solo hay 2 líneas (header + 1 email)
@@ -184,7 +188,8 @@ class TestAppendNewGmailMCPFeedback:
             }
         ]
         
-        count = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        count, new_emails = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        assert new_emails == emails
         
         assert count == 1
         assert csv_path.exists()
@@ -194,7 +199,8 @@ class TestAppendNewGmailMCPFeedback:
         """Test que devuelve 0 cuando la lista de emails está vacía."""
         csv_path = tmp_path / "test_output.csv"
         
-        count = append_new_gmail_mcp_feedback([], str(csv_path))
+        count, new_emails = append_new_gmail_mcp_feedback([], str(csv_path))
+        assert new_emails == []
         
         assert count == 0
     
@@ -227,7 +233,8 @@ class TestAppendNewGmailMCPFeedback:
         ]
         
         # Debe escribir solo los 2 válidos, ignorando el sin ID
-        count = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        count, new_emails = append_new_gmail_mcp_feedback(emails, str(csv_path))
+        assert new_emails == [emails[0], emails[2]]
         
         assert count == 2
         
@@ -255,7 +262,8 @@ class TestAppendNewGmailMCPFeedback:
             ]
             
             # Llamar sin csv_path
-            count = append_new_gmail_mcp_feedback(emails)
+            count, new_emails = append_new_gmail_mcp_feedback(emails)
+            assert new_emails == emails
             
             assert count == 1
             assert Path(mock_settings.gmail_mcp_output_csv).exists()

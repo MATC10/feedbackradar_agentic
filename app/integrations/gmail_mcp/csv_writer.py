@@ -26,6 +26,8 @@ def append_new_gmail_mcp_feedback(
     """
     Añade emails nuevos al CSV de FeedbackRadar, evitando duplicados.
 
+    Repeated IDs within a batch keep the first occurrence, in input order.
+
     Args:
         emails: Lista de emails con formato:
             {
@@ -74,6 +76,7 @@ def append_new_gmail_mcp_feedback(
         # Verificar si es nuevo
         if email["id"] not in saved_ids:
             new_emails.append(email)
+            saved_ids.add(email["id"])
         else:
             logger.debug(f"Email duplicado ignorado: {email['id']}")
     
